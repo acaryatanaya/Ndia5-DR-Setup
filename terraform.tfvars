@@ -141,7 +141,7 @@ eks_addons = {
               preserve_data_ordering  On
               store_dir               /var/lib/fluent-bit/s3
               store_dir_limit_size    5G
-              s3_key_format           eks-logs/cluster=Ndia5-DR-eks/region=ap-south-2/namespace=$TAG/year=%Y/month=%m/day=%d/hour=%H/%M-%S-$UUID.json.gz
+              s3_key_format           /eks-logs/cluster=Ndia5-DR-eks/region=ap-south-2/namespace=$TAG/year=%Y/month=%m/day=%d/hour=%H/%M-%S-$UUID.json.gz
 
       extraVolumes:
         - name: fluent-bit-tail
