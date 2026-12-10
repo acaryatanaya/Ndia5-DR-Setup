@@ -144,14 +144,30 @@ eks_addons = {
               s3_key_format           eks-logs/cluster=Ndia5-DR-eks/region=ap-south-2/namespace=$TAG/year=%Y/month=%m/day=%d/hour=%H/%M-%S-$UUID.json.gz
 
       extraVolumes:
-        - name: fluent-bit-data
+        - name: fluent-bit-tail
           hostPath:
-            path: /var/lib/fluent-bit
+            path: /var/lib/fluent-bit/tail
+            type: DirectoryOrCreate
+        
+        - name: fluent-bit-storage
+          hostPath:
+            path: /var/lib/fluent-bit/storage
+            type: DirectoryOrCreate
+
+        - name: fluent-bit-s3
+          hostPath:
+            path: /var/lib/fluent-bit/s3
             type: DirectoryOrCreate
 
       extraVolumeMounts:
-        - name: fluent-bit-data
-          mountPath: /var/lib/fluent-bit
+        - name: fluent-bit-tail
+          mountPath: /var/lib/fluent-bit/tail
+
+        - name: fluent-bit-storage
+          mountPath: /var/lib/fluent-bit/storage
+
+        - name: fluent-bit-s3
+          mountPath: /var/lib/fluent-bit/s3
     EOT
   }
 }
