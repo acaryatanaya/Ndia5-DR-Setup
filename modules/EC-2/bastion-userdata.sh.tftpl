@@ -228,31 +228,6 @@ echo "===== EKS kubeconfig configured for ubuntu and root ====="
 
 %{ endif ~}
 
-# # --------------------------------------------------
-# # 8. Configure SSH key-only authentication
-# # --------------------------------------------------
-
-# echo "===== Configuring SSH security ====="
-
-# cat > /etc/ssh/sshd_config.d/00-bastion.conf <<'EOF_SSH'
-# PubkeyAuthentication yes
-# PasswordAuthentication no
-# KbdInteractiveAuthentication no
-# PermitRootLogin no
-# MaxAuthTries 4
-# EOF_SSH
-
-# sshd -t
-# systemctl restart ssh
-
-# # --------------------------------------------------
-# # 9. Enable fail2ban
-# # --------------------------------------------------
-
-# echo "===== Enabling fail2ban ====="
-
-# systemctl enable --now fail2ban
-
 # --------------------------------------------------
 # Disable SSH access - SSM Session Manager only
 # --------------------------------------------------

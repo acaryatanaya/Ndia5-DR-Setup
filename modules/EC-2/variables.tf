@@ -107,33 +107,6 @@ variable "termination_protection" {
   default     = false
 }
 
-# ############################
-# # Key pair (you create the key yourself; paste the PUBLIC key)
-# ############################
-# variable "create_key_pair" {
-#   description = "Upload public_key as a new key pair. If false, existing_key_name must be set."
-#   type        = bool
-#   default     = true
-# }
-
-# variable "key_name" {
-#   description = "Name for the created key pair. Default '<name>-key'."
-#   type        = string
-#   default     = null
-# }
-
-# variable "existing_key_name" {
-#   description = "Existing AWS key pair name (used when create_key_pair = false)."
-#   type        = string
-#   default     = null
-# }
-
-# variable "public_key" {
-#   description = "Contents of your .pub file (used when create_key_pair = true)."
-#   type        = string
-#   default     = ""
-# }
-
 ############################
 # IAM role + instance profile
 ############################
@@ -156,17 +129,6 @@ variable "region" {
   description = "AWS region written into the users' AWS CLI defaults."
   type        = string
 }
-
-# variable "users" {
-#   description = "Users created on the server, keyed by username (SSH + password). password_hash is a SHA-512 crypt hash."
-#   type = map(object({
-#     password_hash  = string
-#     sudo           = optional(bool, false)
-#     ssh_public_key = optional(string, "")
-#   }))
-#   sensitive = true
-#   default   = {}
-# }
 
 variable "eks_cluster_name" {
   description = "EKS cluster to auto-configure kubectl for at each user's first login. Empty = none."

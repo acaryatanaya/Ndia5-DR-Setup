@@ -1,14 +1,14 @@
 ############################
 # AMI lookup
 ############################
-# Latest Amazon Linux 2023 AMI (skipped when ami_id is set or an Ubuntu OS is chosen)
+# Latest Amazon Linux 2023 AMI 
 data "aws_ssm_parameter" "al2023" {
   count = var.ami_id == null && !local.is_ubuntu ? 1 : 0
 
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
-# Latest Ubuntu AMI from Canonical (skipped when ami_id is set or Amazon Linux is chosen)
+# Latest Ubuntu AMI from Canonical 
 data "aws_ami" "ubuntu" {
   count = var.ami_id == null && local.is_ubuntu ? 1 : 0
 
@@ -30,18 +30,6 @@ data "aws_ami" "ubuntu" {
     values = ["x86_64"]
   }
 }
-
-# ############################
-# # Key pair (your own public key)
-# ############################
-# resource "aws_key_pair" "this" {
-#   count = var.create_key_pair ? 1 : 0
-
-#   key_name   = local.key_pair_name
-#   public_key = trimspace(var.public_key)
-
-#   tags = merge(var.tags, { Name = local.key_pair_name })
-# }
 
 ############################
 # IAM role + instance profile
@@ -88,7 +76,7 @@ resource "aws_iam_instance_profile" "this" {
 }
 
 ############################
-# Security group: SSH in from the allowed ranges, everything out (apt, AWS CLI downloads, SSM)
+# Security group
 ############################
 resource "aws_security_group" "this" {
   name_prefix = "${var.name}-sg-"
@@ -176,11 +164,6 @@ resource "aws_instance" "this" {
       condition     = length(var.subnet_ids) > 0
       error_message = "No subnets given. Set subnet_ids to at least one existing subnet."
     }
-
-    # precondition {
-    #   condition     = var.create_key_pair ? trimspace(var.public_key) != "" : var.existing_key_name != null
-    #   error_message = "Set public_key (contents of your .pub file) when create_key_pair = true, or existing_key_name when it is false."
-    # }
   }
 }
 

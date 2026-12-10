@@ -25,10 +25,6 @@ locals {
     data.aws_ssm_parameter.al2023[0].value
   )
 
-  # key_pair_name = coalesce(var.key_name, "${var.name}-key")
-  # key_name      = var.create_key_pair ? aws_key_pair.this[0].key_name : var.existing_key_name
-
-
   # First-boot script: installs AWS CLI, kubectl, eksctl, Helm
   # and configures EKS kubeconfig automatically.
   user_data = trimspace(templatefile(

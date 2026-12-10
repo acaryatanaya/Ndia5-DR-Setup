@@ -39,7 +39,7 @@ variable "vpc_id" {
 
 # --- Subnets: one setting per resource ---
 variable "bastion_subnet_id" {
-  description = "Existing PRIVATE subnet for the bastion (no public IP; needs a NAT route or VPC endpoints for first-boot downloads and SSM)."
+  description = "Existing PRIVATE subnet for the bastion."
   type        = string
 
   validation {
@@ -49,14 +49,14 @@ variable "bastion_subnet_id" {
 }
 
 variable "eks_subnet_ids" {
-  description = "Existing subnets shared by the EKS control plane and the worker nodes (e.g. your 3 subnets). Must span at least 2 availability zones. Nodes are spread across them in order: eks-node-1 -> first, eks-node-2 -> second, ... (wrapping around). They need a NAT route or VPC endpoints."
+  description = "Existing subnets shared by the EKS control plane and the worker nodes"
   type        = list(string)
   default     = []
 }
 
 # --- Security groups ---
 variable "bastion_ssh_allowed_cidrs" {
-  description = "CIDR ranges allowed to SSH (port 22) to the bastion, e.g. your VPC CIDR, VPN or office range. 0.0.0.0/0 is rejected."
+  description = "CIDR ranges allowed to SSH (port 22) to the bastion"
   type        = list(string)
 
   validation {
@@ -71,7 +71,7 @@ variable "bastion_ssh_allowed_cidrs" {
 }
 
 variable "eks_node_security_group_ids" {
-  description = "Existing security group(s) added to every EKS worker node (the EKS cluster security group is always added too, so nodes can reach the control plane)."
+  description = "Existing security group(s) added to every EKS worker node"
   type        = list(string)
   default     = []
 }
@@ -80,7 +80,7 @@ variable "eks_node_security_group_ids" {
 # Existing services (RDS replica, ECR) - looked up, not created
 ############################
 variable "rds_replica_identifier" {
-  description = "DB instance identifier of the existing RDS read replica in this region. Null = skip."
+  description = "DB instance identifier of the existing RDS read replica in this region"
   type        = string
   default     = null
 }
@@ -92,7 +92,7 @@ variable "ecr_repository_names" {
 }
 
 variable "allow_bastion_to_rds" {
-  description = "Add an inbound rule (bastion's first security group -> DB port) to the RDS replica's security group(s). This modifies existing security groups. Leave false if your groups already allow it."
+  description = "Add an inbound rule (bastion's first security group -> DB port) to the RDS replica's security group(s)."
   type        = bool
   default     = false
 }
@@ -120,19 +120,19 @@ variable "bastion_ami_id" {
 }
 
 variable "bastion_extra_packages" {
-  description = "Extra apt packages to install, e.g. [\"postgresql-client\"] or [\"mysql-client\"]."
+  description = "Extra apt packages to install"
   type        = list(string)
   default     = []
 }
 
 variable "bastion_extra_policy_arns" {
-  description = "Extra managed IAM policies for the bastion role. The default role can only read EKS/ECR/RDS metadata. eksctl creating clusters needs much broader rights."
+  description = "Extra managed IAM policies for the bastion role."
   type        = list(string)
   default     = []
 }
 
 variable "enable_ebs_encryption_by_default" {
-  description = "Turn on 'EBS encryption by default' for the whole account in this region. Affects every new volume in the region, so it is off unless you want it."
+  description = "Turn on 'EBS encryption by default' for the whole account in this region."
   type        = bool
   default     = false
 }
@@ -141,13 +141,13 @@ variable "enable_ebs_encryption_by_default" {
 # EKS (private endpoint only - there is no public access setting on purpose)
 ############################
 variable "create_eks" {
-  description = "Create the EKS cluster, node groups and add-ons in the existing subnets. Control plane costs ~$0.10/hr plus nodes."
+  description = "Create the EKS cluster, node groups and add-ons in the existing subnets."
   type        = bool
   default     = false
 }
 
 variable "eks_version" {
-  description = "Kubernetes version. Check currently supported versions in the EKS docs. The bastion installs a matching kubectl."
+  description = "Kubernetes version"
   type        = string
   default     = "1.35"
 }
@@ -165,7 +165,7 @@ variable "eks_admin_principal_arns" {
 }
 
 variable "eks_node_instance_types" {
-  description = "Worker node instance types. Avoid t2/t3.micro: they allow only 4 pods per node."
+  description = "Worker node instance types"
   type        = list(string)
   default     = ["t3.medium"]
 }
@@ -260,3 +260,35 @@ variable "nlb_subnet_mappings" {
     allocation_id = string
   }))
 }
+
+############################
+# OpenSearch
+############################
+
+# variable "opensearch_subnet_id" {
+#   description = "Existing private subnet used by the single-AZ DR OpenSearch domain."
+#   type        = string
+
+#   validation {
+#     condition     = startswith(var.opensearch_subnet_id, "subnet-")
+#     error_message = "opensearch_subnet_id must be a valid subnet ID."
+#   }
+# }
+
+# variable "opensearch_master_user_name" {
+#   description = "Internal master username for DR OpenSearch."
+#   type        = string
+#   default     = "ndia5admin"
+# }
+
+# variable "opensearch_master_user_password" {
+#   description = "Internal master password. Supply through a secure TF_VAR environment variable."
+#   type        = string
+#   sensitive   = true
+# }
+
+# variable "opensearch_snapshot_bucket_name" {
+#   description = "Existing S3 bucket for DR OpenSearch snapshots."
+#   type        = string
+#   default     = "ndia5-dr-opensearch-logs-backup"
+# }

@@ -1,7 +1,5 @@
 ############################
-# Existing network and services: read-only lookups, nothing here creates or changes anything.
-# Each lookup also checks that the resource belongs to the configured VPC, so a typo or a
-# wrong-VPC ID fails at plan time.
+# Existing VPC 
 ############################
 data "aws_vpc" "this" {
   id = var.vpc_id
@@ -20,8 +18,7 @@ data "aws_subnet" "this" {
   }
 }
 
-# RDS read replica and replicated ECR repositories. Terraform fails at plan time if a name does not
-# exist, which doubles as a check that the replication has really arrived in this region.
+# RDS read replica and replicated ECR repositories.
 data "aws_db_instance" "replica" {
   count = var.rds_replica_identifier != null ? 1 : 0
 
@@ -81,12 +78,6 @@ module "ec2" {
   associate_public_ip = false # private subnet: no public IP, no Elastic IP
   create_eip          = false
   root_volume_size    = var.bastion_root_volume_size # encrypted with the default EBS key by the module
-
-  # Key pair: your own public key
-  # create_key_pair   = var.create_key_pair
-  # existing_key_name = var.existing_key_name
-  # key_name          = "${local.name}-key"
-  # public_key        = var.public_key
 
   # IAM role + instance profile
   iam_managed_policy_arns = local.bastion_managed_policy_arns
@@ -159,6 +150,55 @@ module "eks_cluster" {
   depends_on = [terraform_data.eks_prereqs]
 }
 # EKS creates its own cluster security group (attached to the control plane and the nodes).
+
+# ############################
+# # OpenSearch DR
+# ############################
+
+# module "opensearch" {
+#   source = "./modules/OPENSEARCH"
+
+#   domain_name    = "ndia5-dr-opensearch"
+#   engine_version = "OpenSearch_3.5"
+
+#   instance_type  = "t3.medium.search"
+#   instance_count = 1
+
+#   vpc_id    = var.vpc_id
+#   subnet_id = var.opensearch_subnet_id
+
+#   # Permit HTTPS from the EKS worker nodes and bastion.
+#   allowed_security_group_ids = toset(compact([
+#     module.ec2.security_group_id,
+#     try(module.eks_cluster[0].node_security_group_id, "")
+#   ]))
+
+#   volume_size       = 100
+#   volume_type       = "gp3"
+#   volume_iops       = 3000
+#   volume_throughput = 125
+
+#   master_user_name     = var.opensearch_master_user_name
+#   master_user_password = var.opensearch_master_user_password
+
+#   snapshot_bucket_name = var.opensearch_snapshot_bucket_name
+#   snapshot_role_name  = "ndia5-dr-OpenSearchSnapshot-Role"
+
+#   tags = {
+#     Project     = "Bankify-Ndia5"
+#     Environment = "DR"
+#     Name        = "ndia5-dr-opensearch"
+#   }
+
+#   depends_on = [
+#     module.eks_cluster,
+#     data.aws_subnet.this
+#   ]
+# }
+
+############################
+# Network Load Balancer
+############################
 
 resource "terraform_data" "nlb_prereqs" {
   lifecycle {
