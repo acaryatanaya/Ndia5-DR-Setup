@@ -144,21 +144,12 @@ eks_addons = {
               s3_key_format           eks-logs/cluster=Ndia5-DR-eks/region=ap-south-2/namespace=$TAG/year=%Y/month=%m/day=%d/hour=%H/%M-%S-$UUID.json.gz
 
       extraVolumes:
-        - name: varlog
-          hostPath:
-            path: /var/log
-            type: Directory
-
         - name: fluent-bit-data
           hostPath:
             path: /var/lib/fluent-bit
             type: DirectoryOrCreate
 
       extraVolumeMounts:
-        - name: varlog
-          mountPath: /var/log
-          readOnly: true
-
         - name: fluent-bit-data
           mountPath: /var/lib/fluent-bit
     EOT
