@@ -261,6 +261,22 @@ variable "nlb_subnet_mappings" {
   }))
 }
 
+############################################
+# Fluent Bit S3 archival
+############################################
+
+variable "fluent_bit_s3_bucket_name" {
+  description = "Existing S3 bucket for Fluent Bit Kubernetes log archival."
+  type        = string
+  default     = "ndia5-dr-opensearch-logs-backup"
+}
+
+variable "fluent_bit_s3_prefix" {
+  description = "S3 prefix allowed for Fluent Bit log uploads."
+  type        = string
+  default     = "eks-logs/*"
+}
+
 ############################
 # OpenSearch
 ############################

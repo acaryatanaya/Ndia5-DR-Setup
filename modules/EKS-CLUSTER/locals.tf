@@ -35,6 +35,11 @@ locals {
       service_account = "ebs-csi-controller-sa"
       policy_arn      = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
     }
+    "fluent-bit" = {
+      namespace       = "fluent-bit"
+      service_account = "fluent-bit"
+      policy_arn      = null
+    }
   }
 
   # Only build roles for add-ons that were actually requested.

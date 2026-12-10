@@ -458,12 +458,55 @@ resource "aws_iam_role" "irsa" {
   tags = merge(var.tags, { Name = "${var.name}-${each.key}-irsa" })
 }
 
+# resource "aws_iam_role_policy_attachment" "irsa" {
+#   for_each = local.irsa_roles
+
+#   role       = aws_iam_role.irsa[each.key].name
+#   policy_arn = each.value.policy_arn
+# }
+
 resource "aws_iam_role_policy_attachment" "irsa" {
-  for_each = local.irsa_roles
+  for_each = {
+    for k, v in local.irsa_roles :
+    k => v if v.policy_arn != null
+  }
 
   role       = aws_iam_role.irsa[each.key].name
   policy_arn = each.value.policy_arn
 }
+
+
+############################################
+# Fluent Bit - S3 IAM permissions
+############################################
+
+data "aws_iam_policy_document" "fluent_bit_s3" {
+  count = contains(keys(var.addons), "fluent-bit") ? 1 : 0
+
+  statement {
+    sid    = "AllowFluentBitS3Upload"
+    effect = "Allow"
+
+    actions = [
+      "s3:PutObject"
+    ]
+
+    resources = [
+      "arn:aws:s3:::${var.fluent_bit_s3_bucket_name}/${var.fluent_bit_s3_prefix}"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "fluent_bit_s3" {
+  count = contains(keys(var.addons), "fluent-bit") ? 1 : 0
+
+  name = "${var.name}-fluent-bit-s3-policy"
+
+  role = aws_iam_role.irsa["fluent-bit"].id
+
+  policy = data.aws_iam_policy_document.fluent_bit_s3[0].json
+}
+
 
 ############################
 # EKS managed add-ons (after the nodes: CoreDNS and the EBS CSI controller need nodes to schedule on)
@@ -492,6 +535,7 @@ resource "aws_eks_addon" "this" {
 
   depends_on = [
     aws_iam_role_policy_attachment.irsa,
+    aws_iam_role_policy.fluent_bit_s3,
     aws_eks_node_group.this,
   ]
 }

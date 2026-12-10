@@ -146,6 +146,8 @@ module "eks_cluster" {
   node_max_size     = var.eks_node_max_size
 
   addons = var.eks_addons
+  fluent_bit_s3_bucket_name = var.fluent_bit_s3_bucket_name
+  fluent_bit_s3_prefix      = var.fluent_bit_s3_prefix
 
   depends_on = [terraform_data.eks_prereqs]
 }

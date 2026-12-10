@@ -61,6 +61,108 @@ eks_addons = {
   "aws-ebs-csi-driver"     = {}
   "eks-pod-identity-agent" = {}
   "metrics-server"         = {}
+
+  "fluent-bit" = {
+    addon_version = "v5.2.1-eksbuild.1"
+
+    configuration_values = <<-EOT
+      kind: DaemonSet
+      logLevel: info
+
+      rbac:
+        nodeAccess: true
+        eventsAccess: false
+
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+
+      config:
+        service: |
+          [SERVICE]
+              Flush                     1
+              Daemon                    Off
+              Log_Level                 info
+              Parsers_File              /fluent-bit/etc/parsers.conf
+              storage.path              /var/lib/fluent-bit/storage
+              storage.sync              normal
+              storage.checksum          off
+              storage.backlog.mem_limit 50M
+
+        inputs: |
+          [INPUT]
+              Name                tail
+              Tag                 kube.*
+              Path                /var/log/containers/*.log
+              Parser              cri
+              DB                  /var/lib/fluent-bit/tail/pos.db
+              DB.Sync             Normal
+              Read_from_Head      On
+              Refresh_Interval    5
+              Rotate_Wait         30
+              Skip_Long_Lines     On
+              storage.type        filesystem
+              Mem_Buf_Limit       50MB
+
+        filters: |
+          [FILTER]
+              Name                kubernetes
+              Match               kube.*
+              Kube_Tag_Prefix     kube.var.log.containers.
+              Merge_Log           On
+              Keep_Log            On
+              Labels              Off
+              Annotations         Off
+
+          [FILTER]
+              Name                rewrite_tag
+              Match               kube.*
+              Rule                $kubernetes['namespace_name'] ^(.+)$ $1 false
+              Emitter_Name        namespace_rewriter
+              Emitter_Storage.type filesystem
+
+        outputs: |
+          [OUTPUT]
+              Name                    s3
+              Match                   *
+              bucket                  ndia5-dr-opensearch-logs-backup
+              region                  ap-south-2
+              total_file_size         50M
+              upload_timeout          5m
+              use_put_object          On
+              compression             gzip
+              format                  json_lines
+              content_type            application/json
+              retry_limit             5
+              retry_exhausted_action  quarantine
+              preserve_data_ordering  On
+              store_dir               /var/lib/fluent-bit/s3
+              store_dir_limit_size    5G
+              s3_key_format           eks-logs/cluster=Ndia5-DR-eks/region=ap-south-2/namespace=$TAG/year=%Y/month=%m/day=%d/hour=%H/%M-%S-$UUID.json.gz
+
+      extraVolumes:
+        - name: varlog
+          hostPath:
+            path: /var/log
+            type: Directory
+
+        - name: fluent-bit-data
+          hostPath:
+            path: /var/lib/fluent-bit
+            type: DirectoryOrCreate
+
+      extraVolumeMounts:
+        - name: varlog
+          mountPath: /var/log
+          readOnly: true
+
+        - name: fluent-bit-data
+          mountPath: /var/lib/fluent-bit
+    EOT
+  }
 }
 
 nlb_subnet_mappings = [

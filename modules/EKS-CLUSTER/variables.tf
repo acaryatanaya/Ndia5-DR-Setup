@@ -207,3 +207,17 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+############################################
+# Fluent Bit S3 configuration
+############################################
+
+variable "fluent_bit_s3_bucket_name" {
+  description = "Existing S3 bucket for Fluent Bit logs."
+  type        = string
+}
+
+variable "fluent_bit_s3_prefix" {
+  description = "S3 object prefix permitted for Fluent Bit."
+  type        = string
+}
