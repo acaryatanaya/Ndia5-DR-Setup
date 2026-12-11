@@ -87,6 +87,9 @@ eks_addons = {
               Daemon                    Off
               Log_Level                 info
               Parsers_File              /fluent-bit/etc/parsers.conf
+              HTTP_Server               On
+              HTTP_Listen               0.0.0.0
+              HTTP_PORT                 2020
               storage.path              /var/lib/fluent-bit/storage
               storage.sync              normal
               storage.checksum          off
