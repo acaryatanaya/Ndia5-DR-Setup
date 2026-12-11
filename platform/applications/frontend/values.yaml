@@ -4,7 +4,7 @@ replicaCount:
 image:
   frontend:
     repository: 074235798563.dkr.ecr.ap-south-2.amazonaws.com/ndia5/frontend-prod
-    tag: latest-main-20261204113149
+    tag: latest-main-20261211062448
     pullPolicy: Always
 
 resources:
