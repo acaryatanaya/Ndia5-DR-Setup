@@ -149,6 +149,9 @@ module "eks_cluster" {
   fluent_bit_s3_bucket_name = var.fluent_bit_s3_bucket_name
   fluent_bit_s3_prefix      = var.fluent_bit_s3_prefix
 
+  #Application Service Account Configuration
+  application_irsa_roles = var.application_irsa_roles
+
   depends_on = [terraform_data.eks_prereqs]
 }
 # EKS creates its own cluster security group (attached to the control plane and the nodes).

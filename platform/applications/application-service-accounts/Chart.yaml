@@ -1,0 +1,6 @@
+apiVersion: v2
+name: application-service-accounts
+description: Centralized Kubernetes service accounts for Ndia5 applications
+type: application
+version: 1.0.0
+appVersion: "1.0"

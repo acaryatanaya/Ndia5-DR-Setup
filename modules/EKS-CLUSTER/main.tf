@@ -458,13 +458,6 @@ resource "aws_iam_role" "irsa" {
   tags = merge(var.tags, { Name = "${var.name}-${each.key}-irsa" })
 }
 
-# resource "aws_iam_role_policy_attachment" "irsa" {
-#   for_each = local.irsa_roles
-
-#   role       = aws_iam_role.irsa[each.key].name
-#   policy_arn = each.value.policy_arn
-# }
-
 resource "aws_iam_role_policy_attachment" "irsa" {
   for_each = {
     for k, v in local.irsa_roles :
@@ -538,4 +531,82 @@ resource "aws_eks_addon" "this" {
     aws_iam_role_policy.fluent_bit_s3,
     aws_eks_node_group.this,
   ]
+}
+
+############################################
+# Application Service Account Configurations
+############################################
+data "aws_iam_policy_document" "application_irsa_assume" {
+  for_each = local.application_irsa_roles
+
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.this.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.oidc_provider_url_bare}:sub"
+
+      values = [
+        "system:serviceaccount:${each.value.namespace}:${each.value.service_account}"
+      ]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.oidc_provider_url_bare}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "application_irsa" {
+  for_each = local.application_irsa_roles
+
+  name_prefix        = "${var.name}-${each.key}-"
+  assume_role_policy = data.aws_iam_policy_document.application_irsa_assume[each.key].json
+
+  tags = merge(var.tags, {
+    Name        = "${var.name}-${each.key}-irsa"
+    Application = each.key
+    ManagedBy   = "Terraform"
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "application_irsa" {
+  for_each = local.application_irsa_policy_attachments
+
+  role       = aws_iam_role.application_irsa[each.value.role_key].name
+  policy_arn = each.value.policy_arn
+}
+
+resource "aws_iam_role_policy" "application_irsa" {
+  for_each = {
+    for k, v in local.application_irsa_roles :
+    k => v if v.inline_policy != null
+  }
+
+  name   = "${var.name}-${each.key}-inline-policy"
+  role   = aws_iam_role.application_irsa[each.key].id
+  policy = each.value.inline_policy
+}
+
+# ssm parameter store
+resource "aws_ssm_parameter" "application_irsa_role_arns" {
+  for_each = aws_iam_role.application_irsa
+
+  name        = "/ndia5/dr/irsa/${each.key}/role-arn"
+  description = "IAM role ARN for application ${each.key}"
+  type        = "String"
+  value       = each.value.arn
+
+  tags = merge(var.tags, {
+    Application = each.key
+    ManagedBy   = "Terraform"
+  })
 }

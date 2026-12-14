@@ -87,3 +87,13 @@ output "node_security_group_id" {
   description = "Security group created by this module for the worker nodes."
   value       = aws_security_group.node.id
 }
+
+#Application Service Account
+output "application_irsa_role_arns" {
+  description = "IAM role ARNs for application service accounts."
+
+  value = {
+    for k, role in aws_iam_role.application_irsa :
+    k => role.arn
+  }
+}

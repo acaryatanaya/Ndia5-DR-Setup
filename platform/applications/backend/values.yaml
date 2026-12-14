@@ -1,0 +1,48 @@
+replicaCount:
+  backend: 1
+
+image:
+  backend:
+    repository: 074235798563.dkr.ecr.ap-south-1.amazonaws.com/ndia5/backend-prod
+    tag: latest
+    pullPolicy: Always
+
+secrets:
+  backendSecretName: backend-secret-dr
+
+serviceAccount:
+  name: eks-s3-access-sa
+
+resources:
+  backend:
+    limits:
+      cpu: 1000m
+      memory: 2048Mi
+    requests:
+      cpu: 500m
+      memory: 1024Mi
+
+service:
+  backend:
+    type: NodePort
+    port: 8080
+    targetPort: 8080
+
+autoscaling:
+  backend:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 70
+
+
+s3:
+  region: "ap-south-1"
+
+#clusterAutoscaler:
+#  enabled: true
+#  roleARN: arn:aws:iam::<ACCOUNT_ID>:role/Ndia5-eks-cluster-autoscaler-role
+#  nodeGroupName: Ndia5-EKS-Nodegroup-UAT
+#  minNodes: 1
+#  maxNodes: 10

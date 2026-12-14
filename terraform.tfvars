@@ -186,6 +186,20 @@ nlb_subnet_mappings = [
   }
 ]
 
+############################################
+# Application Service Account Configurations
+############################################
+application_irsa_roles = {
+  backend-s3 = {
+    namespace       = "ndia5"
+    service_account = "eks-s3-access-sa"
+
+    policy_arns = [
+      "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+    ]
+  }
+}
+
 # # ---------- OpenSearch DR ----------
 
 # # Existing private OpenSearch subnet in ap-south-2a.

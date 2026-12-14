@@ -221,3 +221,20 @@ variable "fluent_bit_s3_prefix" {
   description = "S3 object prefix permitted for Fluent Bit."
   type        = string
 }
+
+############################################
+# Service Account configuration
+############################################
+
+variable "application_irsa_roles" {
+  description = "IAM roles and permissions for application Kubernetes service accounts."
+
+  type = map(object({
+    namespace       = string
+    service_account = string
+    policy_arns     = optional(list(string), [])
+    inline_policy   = optional(string)
+  }))
+
+  default = {}
+}

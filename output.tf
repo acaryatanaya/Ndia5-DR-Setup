@@ -147,6 +147,16 @@ output "deployment_environment" {
   value       = var.environment
 }
 
+#Application Service Account
+output "application_irsa_role_arns" {
+  description = "IAM role ARNs for application service accounts."
+
+  value = try(
+    module.eks_cluster[0].application_irsa_role_arns,
+    {}
+  )
+}
+
 # ############################
 # # OpenSearch DR
 # ############################

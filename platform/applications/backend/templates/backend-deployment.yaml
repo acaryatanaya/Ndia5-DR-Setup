@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ndia5-backend
+  namespace: ndia5
+  labels:
+    app: ndia5-backend
+spec:
+  replicas: {{ .Values.replicaCount.backend }}
+  selector:
+    matchLabels:
+      app: ndia5-backend
+  template:
+    metadata:
+      labels:
+        app: ndia5-backend
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}  # For S3 access
+      containers:
+        - name: backend-container
+          image: "{{ .Values.image.backend.repository }}:{{ .Values.image.backend.tag }}"
+          imagePullPolicy: {{ .Values.image.backend.pullPolicy }}
+          
+          # Automatically injects ALL variables from the synced secret
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secrets.backendSecretName }}
+
+          # non-secret configs
+          env:
+            - name: AWS_REGION
+              value: {{ .Values.s3.region }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: production
+              
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: {{ .Values.resources.backend.limits.cpu }}
+              memory: {{ .Values.resources.backend.limits.memory }}
+            requests:
+              cpu: {{ .Values.resources.backend.requests.cpu }}
+              memory: {{ .Values.resources.backend.requests.memory }}

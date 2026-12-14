@@ -25,3 +25,13 @@ spec:
                 name: ndia5-frontend
                 port:
                   number: 3000
+    - host: api.ndia5.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ndia5-backend
+                port:
+                  number: 8080

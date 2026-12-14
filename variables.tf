@@ -277,6 +277,23 @@ variable "fluent_bit_s3_prefix" {
   default     = "eks-logs/*"
 }
 
+############################################
+# Application Service Account Configurations
+############################################
+variable "application_irsa_roles" {
+  description = "Application service accounts and their IAM permissions."
+
+  type = map(object({
+    namespace       = string
+    service_account = string
+    policy_arns     = optional(list(string), [])
+    inline_policy   = optional(string)
+  }))
+
+  default = {}
+}
+
+
 ############################
 # OpenSearch
 ############################

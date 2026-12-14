@@ -1,0 +1,5 @@
+serviceAccounts:
+  backendS3:
+    name: eks-s3-access-sa
+    namespace: ndia5
+    roleArn: ""

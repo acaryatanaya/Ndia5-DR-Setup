@@ -47,5 +47,20 @@ locals {
     for k, v in local.irsa_definitions : k => v if contains(keys(var.addons), k)
   }
 
+  # Service Account Configuration For Application Services
+  application_irsa_roles = var.application_irsa_roles
+
+  application_irsa_policy_attachments = {
+    for attachment in flatten([
+      for role_key, role in var.application_irsa_roles : [
+        for policy_arn in role.policy_arns : {
+          key        = "${role_key}-${replace(policy_arn, "/", "-")}"
+          role_key   = role_key
+          policy_arn = policy_arn
+        }
+      ]
+    ]) : attachment.key => attachment
+  }
+
   oidc_provider_url_bare = replace(aws_iam_openid_connect_provider.this.url, "https://", "")
 }
