@@ -3,8 +3,8 @@ replicaCount:
 
 image:
   backend:
-    repository: 074235798563.dkr.ecr.ap-south-1.amazonaws.com/ndia5/backend-prod
-    tag: latest
+    repository: 074235798563.dkr.ecr.ap-south-2.amazonaws.com/ndia5/backend-prod
+    tag: latest-main-20261211062028
     pullPolicy: Always
 
 secrets:
@@ -24,7 +24,7 @@ resources:
 
 service:
   backend:
-    type: NodePort
+    type: ClusterIP
     port: 8080
     targetPort: 8080
 
@@ -38,7 +38,7 @@ autoscaling:
 
 
 s3:
-  region: "ap-south-1"
+  region: "ap-south-2"
 
 #clusterAutoscaler:
 #  enabled: true
