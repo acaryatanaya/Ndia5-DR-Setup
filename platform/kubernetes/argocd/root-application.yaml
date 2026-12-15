@@ -7,7 +7,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://bitbucket.org/ndiatech/ndia5-dr.git
+    repoURL: https://github.com/acaryatanaya/Ndia5-DR-Setup.git   # https://bitbucket.org/ndiatech/ndia5-dr.git
     targetRevision: main
     path: platform/kubernetes/argocd/applications
     directory:
