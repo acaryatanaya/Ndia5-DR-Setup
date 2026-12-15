@@ -358,7 +358,7 @@ variable "valkey_access_string" {
   description = "Valkey backend ACL permissions"
   type        = string
 
-  default = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous"
+  default = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous +subscribe +psubscribe +unsubscribe +punsubscribe +publish"
 }
 
 variable "valkey_user_password_version" {
