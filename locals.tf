@@ -6,7 +6,7 @@ locals {
   all_subnet_ids = distinct(concat(
     [var.bastion_subnet_id],
     var.eks_subnet_ids,
-    local.rds_subnet_ids,
+    sort(tolist(local.rds_subnet_ids)),
     [for mapping in var.nlb_subnet_mappings : mapping.subnet_id]
   ))
 
