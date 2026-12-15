@@ -221,7 +221,7 @@ valkey_user_name = "ndia5-dr-admin"
 
 valkey_user_group_id = "ndia5-dr-valkey-app-users"
 
-valkey_access_string = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous +subscribe +psubscribe +unsubscribe +punsubscribe +publish"
+valkey_access_string = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous +subscribe +psubscribe +unsubscribe +punsubscribe +publish +ssubscribe +sunsubscribe +spublish"
 
 valkey_user_password_version = 1
 
