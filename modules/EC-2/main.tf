@@ -125,10 +125,10 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 resource "aws_instance" "this" {
   count = var.instance_count
 
-  ami                         = local.ami_id
-  instance_type               = var.instance_type
-  subnet_id                   = var.subnet_ids[count.index % length(var.subnet_ids)]
-  vpc_security_group_ids      = [aws_security_group.this.id]
+  ami                    = local.ami_id
+  instance_type          = var.instance_type
+  subnet_id              = var.subnet_ids[count.index % length(var.subnet_ids)]
+  vpc_security_group_ids = [aws_security_group.this.id]
   # key_name                    = local.key_name
   iam_instance_profile        = aws_iam_instance_profile.this.name
   associate_public_ip_address = var.associate_public_ip

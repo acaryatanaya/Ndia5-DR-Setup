@@ -6,13 +6,13 @@ locals {
   all_subnet_ids = distinct(concat(
     [var.bastion_subnet_id],
     var.eks_subnet_ids,
-    # [var.opensearch_subnet_id],
+    local.rds_subnet_ids,
     [for mapping in var.nlb_subnet_mappings : mapping.subnet_id]
   ))
 
   # Facts read from the existing resources.
-  subnet_azs = { for id in local.all_subnet_ids : id => data.aws_subnet.this[id].availability_zone }
-
+  subnet_azs             = { for id in local.all_subnet_ids : id => data.aws_subnet.this[id].availability_zone }
+  rds_subnet_ids         = try(data.aws_db_subnet_group.rds[0].subnet_ids, [])
   rds_address            = try(data.aws_db_instance.replica[0].address, null)
   rds_port               = try(data.aws_db_instance.replica[0].port, null)
   rds_security_group_ids = try(tolist(data.aws_db_instance.replica[0].vpc_security_groups), [])

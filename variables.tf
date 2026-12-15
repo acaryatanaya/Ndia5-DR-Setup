@@ -325,3 +325,68 @@ variable "application_irsa_roles" {
 #   type        = string
 #   default     = "ndia5-dr-opensearch-logs-backup"
 # }
+
+############################################
+# Amazon ElastiCache Serverless - Valkey
+############################################
+
+variable "valkey_name" {
+  description = "Valkey Serverless cache name"
+  type        = string
+  default     = "ndia5-dr-valkey"
+}
+
+variable "valkey_engine_version" {
+  description = "Valkey major engine version"
+  type        = string
+  default     = "9"
+}
+
+variable "valkey_user_name" {
+  description = "Valkey ACL username; must match Secrets Manager"
+  type        = string
+  default     = "ndia5-dr-admin"
+}
+
+variable "valkey_user_group_id" {
+  description = "Valkey application user group"
+  type        = string
+  default     = "ndia5-dr-valkey-app-users"
+}
+
+variable "valkey_access_string" {
+  description = "Valkey backend ACL permissions"
+  type        = string
+
+  default = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous"
+}
+
+variable "valkey_user_password_version" {
+  description = "Increment when Valkey password changes"
+  type        = number
+  default     = 1
+}
+
+variable "valkey_max_storage_gb" {
+  description = "Maximum Serverless storage in GB"
+  type        = number
+  default     = 10
+}
+
+variable "valkey_max_ecpu_per_second" {
+  description = "Maximum Serverless ECPU per second"
+  type        = number
+  default     = 5000
+}
+
+variable "valkey_snapshot_retention_days" {
+  description = "Snapshot retention period"
+  type        = number
+  default     = 7
+}
+
+variable "valkey_daily_snapshot_time" {
+  description = "Daily snapshot time UTC"
+  type        = string
+  default     = "01:00"
+}

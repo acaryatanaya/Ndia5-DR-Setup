@@ -5,8 +5,8 @@
 
 data "aws_iam_policy_document" "pod_identity_trust" {
   statement {
-    sid     = "AllowEKSExternalSecretsPodIdentity"
-    effect  = "Allow"
+    sid    = "AllowEKSExternalSecretsPodIdentity"
+    effect = "Allow"
     actions = [
       "sts:AssumeRole",
       "sts:TagSession"

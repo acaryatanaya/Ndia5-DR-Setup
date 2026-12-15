@@ -1,3 +1,10 @@
+############################################
+# Valkey Password from Existing Backend Secret
+###########################################
+ephemeral "aws_secretsmanager_secret_version" "valkey_credentials" {
+  secret_id = "ndia5/dr/backend"
+}
+
 ############################
 # Existing VPC 
 ############################
@@ -23,6 +30,12 @@ data "aws_db_instance" "replica" {
   count = var.rds_replica_identifier != null ? 1 : 0
 
   db_instance_identifier = var.rds_replica_identifier
+}
+
+data "aws_db_subnet_group" "rds" {
+  count = var.rds_replica_identifier != null ? 1 : 0
+
+  name = data.aws_db_instance.replica[0].db_subnet_group
 }
 
 data "aws_ecr_repository" "this" {
@@ -84,7 +97,7 @@ module "ec2" {
   iam_inline_policy_json  = local.bastion_inline_policy
 
   # First-boot bootstrap
-  region           = var.region
+  region = var.region
   # eks_cluster_name = var.create_eks ? module.eks_cluster[0].cluster_name : ""
   eks_cluster_name = var.create_eks ? local.eks_cluster_name : ""
   kubectl_minor    = var.eks_version
@@ -130,13 +143,13 @@ module "eks_cluster" {
   admin_principals = merge(
     { for i, arn in var.eks_admin_principal_arns : "extra-${i}" => arn },
     {
-    bastion   = module.ec2.role_arn
-    codebuild = var.platform_codebuild_role_arn
+      bastion   = module.ec2.role_arn
+      codebuild = var.platform_codebuild_role_arn
     }
   )
 
   # Worker nodes: eks-node-1, eks-node-2, ... (the EKS cluster security group is added automatically)
-  node_group_name   = var.eks_node_group_name
+  node_group_name     = var.eks_node_group_name
   node_instance_types = var.eks_node_instance_types
   node_capacity_type  = var.eks_node_capacity_type
   node_disk_size      = var.eks_node_disk_size
@@ -145,7 +158,7 @@ module "eks_cluster" {
   node_desired_size = var.eks_node_desired_size
   node_max_size     = var.eks_node_max_size
 
-  addons = var.eks_addons
+  addons                    = var.eks_addons
   fluent_bit_s3_bucket_name = var.fluent_bit_s3_bucket_name
   fluent_bit_s3_prefix      = var.fluent_bit_s3_prefix
 
@@ -155,6 +168,92 @@ module "eks_cluster" {
   depends_on = [terraform_data.eks_prereqs]
 }
 # EKS creates its own cluster security group (attached to the control plane and the nodes).
+############################################
+# Valkey Serverless Subnet Validation
+############################################
+
+resource "terraform_data" "valkey_prereqs" {
+  lifecycle {
+    precondition {
+      condition = (
+        var.rds_replica_identifier != null &&
+        length(local.rds_subnet_ids) >= 2 &&
+        try(
+          data.aws_db_subnet_group.rds[0].vpc_id == var.vpc_id,
+          false
+        ) &&
+        length(distinct([
+          for id in local.rds_subnet_ids :
+          local.subnet_azs[id]
+        ])) >= 2
+      )
+
+      error_message = "Valkey requires an existing RDS subnet group in the configured VPC with at least two subnets across two Availability Zones."
+    }
+  }
+}
+
+############################################
+# Amazon ElastiCache Serverless - Valkey
+############################################
+
+module "elastic_cache" {
+  source = "./modules/ELASTIC-CACHE"
+
+  name   = var.valkey_name
+  vpc_id = var.vpc_id
+
+  # Reuse existing RDS subnets
+  subnet_ids = local.rds_subnet_ids
+
+  # Existing EKS and Bastion security groups
+  allowed_security_group_ids = merge(
+    {
+      bastion = module.ec2.security_group_id
+    },
+    var.create_eks ? {
+      eks_nodes = module.eks_cluster[0].node_security_group_id
+    } : {}
+  )
+
+  # Engine
+  engine_version = var.valkey_engine_version
+
+  # ACL username
+  user_name = var.valkey_user_name
+
+  # ACL group
+  user_group_id = var.valkey_user_group_id
+
+  # Password from existing Secrets Manager secret
+  user_password = jsondecode(
+    ephemeral.aws_secretsmanager_secret_version.valkey_credentials.secret_string
+  )["REDIS_PASSWORD"]
+
+  user_password_version = var.valkey_user_password_version
+
+  access_string = var.valkey_access_string
+
+  # Serverless capacity
+  max_storage_gb      = var.valkey_max_storage_gb
+  max_ecpu_per_second = var.valkey_max_ecpu_per_second
+
+  # Backup configuration
+  snapshot_retention_days = var.valkey_snapshot_retention_days
+  daily_snapshot_time     = var.valkey_daily_snapshot_time
+
+  tags = {
+    Project     = var.project
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+    Name        = var.valkey_name
+  }
+
+  depends_on = [
+    module.eks_cluster,
+    terraform_data.valkey_prereqs
+  ]
+}
 
 # ############################
 # # OpenSearch DR

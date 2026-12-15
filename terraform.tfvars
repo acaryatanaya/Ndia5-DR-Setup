@@ -11,15 +11,15 @@ platform_codebuild_security_group_id = "sg-013350a64710b2203"
 platform_codebuild_role_arn = "arn:aws:iam::074235798563:role/service-role/codebuild-Ndia5-DR-EKS-Platform-Build-service-role"
 
 # ---------- Subnets: one setting per resource ----------
-bastion_subnet_id = "subnet-02f2d55a30e7e72c8" 
-eks_subnet_ids = [                             
+bastion_subnet_id = "subnet-02f2d55a30e7e72c8"
+eks_subnet_ids = [
   "subnet-03ee15f47db2deca5",
   "subnet-05422a5e8920e74f1",
   "subnet-09f221c48d696cec2",
 ]
 
 # ---------- Security groups: one setting per resource ----------
-bastion_ssh_allowed_cidrs = ["10.220.1.6/32"] 
+bastion_ssh_allowed_cidrs = ["10.220.1.6/32"]
 
 # ---------- Existing services (replace with your real names) ----------
 rds_replica_identifier = "ndia5-postgresql-db-prod-hyd-read-replica"
@@ -28,26 +28,26 @@ ecr_repository_names = [
   "ndia5/frontend-prod",
   "ndia5/report-scheduler-prod",
   "ndia5/transaction-scheduler-prod"
-]                            
+]
 
 allow_bastion_to_rds = false # true = add a rule to the RDS security group for the bastion
 
 # ---------- Bastion (Ubuntu 22.04) ----------
-bastion_instance_type    = "t3.medium" 
-bastion_root_volume_size = 30          
+bastion_instance_type    = "t3.medium"
+bastion_root_volume_size = 30
 
 
-enable_ebs_encryption_by_default = true 
+enable_ebs_encryption_by_default = true
 
 # ---------- EKS: private endpoint only (no public access) ----------
 
 create_eks               = true
-eks_version              = "1.35"         
-eks_admin_principal_arns = ["arn:aws:iam::074235798563:user/Saurabh_Sawarkar","arn:aws:iam::074235798563:user/Tejas_Dane"]             
-eks_node_group_name = "eks-node-group"
-eks_node_instance_types = ["t3.medium"]
-eks_node_capacity_type  = "ON_DEMAND"
-eks_node_disk_size      = 80
+eks_version              = "1.35"
+eks_admin_principal_arns = ["arn:aws:iam::074235798563:user/Saurabh_Sawarkar", "arn:aws:iam::074235798563:user/Tejas_Dane"]
+eks_node_group_name      = "eks-node-group"
+eks_node_instance_types  = ["t3.medium"]
+eks_node_capacity_type   = "ON_DEMAND"
+eks_node_disk_size       = 80
 
 # Initial capacity. Cluster Autoscaler will manage desired capacity later.
 eks_node_min_size     = 1
@@ -208,3 +208,27 @@ application_irsa_roles = {
 # opensearch_master_user_name = "ndia5admin"
 
 # opensearch_snapshot_bucket_name = "ndia5-dr-opensearch-logs-backup"
+
+############################################
+# Amazon ElastiCache Serverless - Valkey
+############################################
+
+valkey_name = "ndia5-dr-valkey"
+
+valkey_engine_version = "9"
+
+valkey_user_name = "ndia5-dr-admin"
+
+valkey_user_group_id = "ndia5-dr-valkey-app-users"
+
+valkey_access_string = "on ~* -@all +@read +@write +@connection +@keyspace -@admin -@dangerous"
+
+valkey_user_password_version = 1
+
+# Serverless capacity limits
+valkey_max_storage_gb      = 10
+valkey_max_ecpu_per_second = 5000
+
+# Backup configuration
+valkey_snapshot_retention_days = 7
+valkey_daily_snapshot_time     = "01:00"

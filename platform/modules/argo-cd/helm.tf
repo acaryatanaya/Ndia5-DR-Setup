@@ -23,7 +23,7 @@ resource "helm_release" "argocd" {
       global = {
         domain = var.server_hostname
       }
-      
+
       server = {
         replicas = 2
 

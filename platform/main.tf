@@ -13,7 +13,7 @@ module "cluster_autoscaler" {
   oidc_provider_arn = local.eks_oidc_provider_arn
   oidc_issuer       = local.eks_oidc_provider_url
 
-  helm_chart_version = var.cluster_autoscaler_chart_version
+  helm_chart_version   = var.cluster_autoscaler_chart_version
   autoscaler_image_tag = var.cluster_autoscaler_image_tag
 
   tags = local.common_tags
@@ -33,7 +33,7 @@ module "aws_load_balancer_controller" {
   oidc_provider_arn = local.eks_oidc_provider_arn
   oidc_issuer       = local.eks_oidc_provider_url
 
-  helm_chart_version = var.aws_load_balancer_controller_chart_version
+  helm_chart_version   = var.aws_load_balancer_controller_chart_version
   controller_image_tag = var.aws_load_balancer_controller_image_tag
 
   tags = local.common_tags

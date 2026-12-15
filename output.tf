@@ -185,3 +185,39 @@ output "application_irsa_role_arns" {
 #   description = "IAM role for DR OpenSearch S3 snapshots."
 #   value       = module.opensearch.snapshot_role_arn
 # }
+
+############################################
+# Valkey Serverless Outputs
+############################################
+
+output "valkey_cache_name" {
+  value = module.elastic_cache.cache_name
+}
+
+output "valkey_cache_arn" {
+  value = module.elastic_cache.cache_arn
+}
+
+output "valkey_primary_endpoint" {
+  value = module.elastic_cache.primary_endpoint
+}
+
+output "valkey_primary_port" {
+  value = module.elastic_cache.primary_port
+}
+
+output "valkey_reader_endpoint" {
+  value = module.elastic_cache.reader_endpoint
+}
+
+output "valkey_reader_port" {
+  value = module.elastic_cache.reader_port
+}
+
+output "valkey_security_group_id" {
+  value = module.elastic_cache.security_group_id
+}
+
+output "valkey_user_group_id" {
+  value = module.elastic_cache.user_group_id
+}
